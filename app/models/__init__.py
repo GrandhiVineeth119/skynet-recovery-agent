@@ -1,5 +1,19 @@
-"""Models package exports."""
+"""Models package exports: Domain schemas and SQLAlchemy ORM models."""
 
+from app.models.db_models import (
+    AircraftORM,
+    ApprovalORM,
+    DisruptionORM,
+    FlightORM,
+    IdempotencyRecordORM,
+    InstructorORM,
+    ProposalORM,
+    RunORM,
+    SnapshotORM,
+    StudentORM,
+    TraceEventORM,
+    WeatherEvidenceORM,
+)
 from app.models.domain import (
     Aircraft,
     AircraftState,
@@ -32,6 +46,7 @@ from app.models.domain import (
 )
 
 __all__ = [
+    # Domain
     "Aircraft",
     "AircraftState",
     "ApplyRequest",
@@ -60,4 +75,17 @@ __all__ = [
     "ValidationResult",
     "Violation",
     "Weather",
+    # ORM
+    "SnapshotORM",
+    "AircraftORM",
+    "InstructorORM",
+    "StudentORM",
+    "FlightORM",
+    "DisruptionORM",
+    "WeatherEvidenceORM",
+    "RunORM",
+    "ProposalORM",
+    "ApprovalORM",
+    "IdempotencyRecordORM",
+    "TraceEventORM",
 ]
