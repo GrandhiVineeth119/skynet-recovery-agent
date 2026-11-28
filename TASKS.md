@@ -17,7 +17,7 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - [x] Task 2.1: SQLite Database Engine with WAL Mode & `BEGIN IMMEDIATE`
   - [x] Task 2.2: SQLAlchemy 2.0 ORM Mappings
   - [x] Task 2.3: Database Seed & Reset CLI (`skynet seed`, `skynet reset`)
-  - [ ] Task 2.4: Repository Layer with Scoped Querying & Foreign-Scope Stripping
+  - [x] Task 2.4: Repository Layer with Scoped Querying & Foreign-Scope Stripping
   - [ ] Task 2.5: Atomic Apply Transaction Engine with Optimistic Revision CAS
 
 - [ ] **Phase 3: Model Adapters & Tool Execution Layer**
