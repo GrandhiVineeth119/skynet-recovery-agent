@@ -14,7 +14,7 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - [x] Task 1.5: Unit Tests for Deterministic Rules & Tiebreaker Logic
 
 - [ ] **Phase 2: Database Persistence, Seed CLI & Concurrency Control**
-  - [ ] Task 2.1: SQLite Database Engine with WAL Mode & `BEGIN IMMEDIATE`
+  - [x] Task 2.1: SQLite Database Engine with WAL Mode & `BEGIN IMMEDIATE`
   - [ ] Task 2.2: SQLAlchemy 2.0 ORM Mappings
   - [ ] Task 2.3: Database Seed & Reset CLI (`skynet seed`, `skynet reset`)
   - [ ] Task 2.4: Repository Layer with Scoped Querying & Foreign-Scope Stripping
