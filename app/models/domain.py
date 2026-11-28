@@ -74,6 +74,11 @@ class Aircraft(BaseModel):
     available_from: datetime
     available_to: datetime
 
+    @field_validator("available_from", "available_to", mode="after")
+    @classmethod
+    def normalize_aircraft_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
+
 
 class Instructor(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -88,6 +93,11 @@ class Instructor(BaseModel):
     available_from: datetime
     available_to: datetime
 
+    @field_validator("available_from", "available_to", mode="after")
+    @classmethod
+    def normalize_instructor_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
+
 
 class Student(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -99,6 +109,11 @@ class Student(BaseModel):
     completed_prerequisites: list[str]
     available_from: datetime
     available_to: datetime
+
+    @field_validator("available_from", "available_to", mode="after")
+    @classmethod
+    def normalize_student_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
 
 
 class Flight(BaseModel):
@@ -151,6 +166,11 @@ class Snapshot(BaseModel):
     flights: list[Flight]
     foreign_scope: Optional[dict[str, Any]] = Field(default=None, exclude=True)
 
+    @field_validator("clock_now", mode="after")
+    @classmethod
+    def normalize_snapshot_clock(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
+
 
 class Weather(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -163,6 +183,11 @@ class Weather(BaseModel):
     valid_from: datetime
     valid_to: datetime
     status: str
+
+    @field_validator("observed_at", "valid_from", "valid_to", mode="after")
+    @classmethod
+    def normalize_weather_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
 
 
 class Disruption(BaseModel):
@@ -177,6 +202,11 @@ class Disruption(BaseModel):
     occurred_at: datetime
     estimated_return: datetime
     note: str  # Untrusted text
+
+    @field_validator("occurred_at", "estimated_return", mode="after")
+    @classmethod
+    def normalize_disruption_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
 
 
 class Identity(BaseModel):

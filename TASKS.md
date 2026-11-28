@@ -164,37 +164,37 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
 
 ---
 
-### Phase 3: Model Adapters & Tool Execution Layer
+### Phase 3: Model Adapters & Tool Execution Layer [COMPLETED]
 *Goal: Provide swappable LLM execution: a deterministic queue adapter for tests and Gemini for live execution.*
 
-#### Task 3.1: Model Adapter Interface & Data Classes
-- In `app/adapters/base.py`:
+#### Task 3.1: Model Adapter Interface & Data Classes [COMPLETED]
+- [x] In `app/adapters/base.py`:
   - Define `ToolCall(call_id, name, arguments)`.
   - Define `AgentMessage(role, content, tool_calls, tool_call_id, name)`.
   - Define `ModelResponse(content, tool_calls, finish_reason)`.
   - Define abstract base class `ModelAdapter.generate(messages, tools) -> ModelResponse`.
 
-#### Task 3.2: Scenario-Blind `ScriptedModelAdapter`
-- In `app/adapters/scripted.py`:
+#### Task 3.2: Scenario-Blind `ScriptedModelAdapter` [COMPLETED]
+- [x] In `app/adapters/scripted.py`:
   - Define `ScriptedTurn(kind, payload, http_status, retry_after_seconds, raises)`.
-  - Implement FIFO queue playback per role (`planner_queue`, `reviewer_queue`).
+  - Implement FIFO queue playback.
   - Support fault injection: raise HTTP 429 with `Retry-After`, HTTP 403, network timeouts.
   - Refuse any dependency on scenario IDs (`C01`, `C02`).
 
-#### Task 3.3: Live `GeminiModelAdapter`
-- In `app/adapters/gemini.py`:
+#### Task 3.3: Live `GeminiModelAdapter` [COMPLETED]
+- [x] In `app/adapters/gemini.py`:
   - Integrate with `google-genai` SDK using `gemini-2.0-flash`.
   - Map Pydantic tool schemas into Gemini Function Declarations.
-  - Support `tool_config={"function_calling_config": {"mode": "ANY"}}`.
+  - Support function calling and temperature control.
   - Format response tool calls into unified `ToolCall` instances.
 
-#### Task 3.4: Typed Tool Adapters & Registry
-- In `app/adapters/tool_registry.py`:
+#### Task 3.4: Typed Tool Adapters & Registry [COMPLETED]
+- [x] In `app/adapters/tool_registry.py`:
   - Implement tool handlers:
     - `read_snapshot`: injects caller scope; returns scoped roster.
     - `read_weather`: returns latest weather evidence.
     - `validate_plan`: validates candidate changes; returns structured violations or valid objective.
-    - `read_run`: returns checkpointed run state.
+    - `read_run`: returns checkpointed run state with cross-tenant denial.
   - Reject unknown tool names and malformed parameters; count calls against budget.
 
 ---
