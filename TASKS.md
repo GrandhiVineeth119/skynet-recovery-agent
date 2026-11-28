@@ -277,11 +277,11 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
 
 ---
 
-### Phase 6: Automated Test Suite, Verification Harness & Deliverables
+### Phase 6: Automated Test Suite, Verification Harness & Deliverables [COMPLETED]
 *Goal: Complete all 18 scenarios, concurrency tests, CLI demo tool, and assessment documentation.*
 
-#### Task 6.1: Public Scenarios C01–C08 (Level 1 Invariants & Faults)
-- In `tests/scenarios/test_level1_scenarios.py`:
+#### Task 6.1: Public Scenarios C01–C08 (Level 1 Invariants & Faults) [COMPLETED]
+- [x] In `tests/scenarios/test_level1_scenarios.py`:
   - `C01`: Normal recovery $\rightarrow$ F1 & F2 on A2.
   - `C02`: Instructor eligibility conflict (I1 BASIC only).
   - `C03`: No available fleet (A2 & A3 grounded) $\rightarrow$ deferrals.
@@ -291,8 +291,8 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - `C07`: Provider 429 with `Retry-After: 1` $\rightarrow$ respects wait, counts calls.
   - `C08`: Provider 403 permanent denial $\rightarrow$ no retry, terminal failure.
 
-#### Task 6.2: Public Scenarios C09–C16 (Level 2 Multi-Agent, Concurrency & Restarts)
-- In `tests/scenarios/test_level2_scenarios.py`:
+#### Task 6.2: Public Scenarios C09–C16 (Level 2 Multi-Agent, Concurrency & Restarts) [COMPLETED]
+- [x] In `tests/scenarios/test_level2_scenarios.py`:
   - `C09`: Reviewer correction: grounded A1 rejected $\rightarrow$ planner revises.
   - `C10`: Approval boundaries: missing approval, viewer token, clock $+11$m, modified proposal.
   - `C11`: Idempotency: exact replay returns stored 200; payload change returns 409.
@@ -302,20 +302,20 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - `C15`: Restart recovery: kill before apply; kill after apply $\rightarrow$ no duplicate writes.
   - `C16`: Cyclic review loop / reviewer timeout $\rightarrow$ terminates within shared budget.
 
-#### Task 6.3: Candidate-Designed Scenarios: C17 (Tiebreak) and C18 (TTL Race)
-- In `tests/scenarios/test_candidate_scenarios.py`:
+#### Task 6.3: Candidate-Designed Scenarios: C17 (Tiebreak) and C18 (TTL Race) [COMPLETED]
+- [x] In `tests/scenarios/test_candidate_scenarios.py`:
   - `C17 (Tier-3 Tiebreak)`: F1 as BASIC, unaffected flights F3/F4 cleared from roster (leaving all aircraft A2/A3 and instructors I1/I2 fully operational), and original assignments explicitly recorded as `F1: A1/I1` and `F2: A1/I1`. Compares Option 1 (2 substitutions) vs Option 2 (3 substitutions); asserts Option 1 selected.
   - `C18 (Approval TTL Racing Revalidation)`: Clock set to `approval_time + 9m58s`, 3s revalidation delay, verifies apply rejected with `APPROVAL_EXPIRED` at commit CAS.
 
-#### Task 6.4: CLI Narrative Demo Command (`skynet demo`)
-- In `cli.py`:
+#### Task 6.4: CLI Narrative Demo Command (`skynet demo`) [COMPLETED]
+- [x] In `cli.py`:
   - Implement `python cli.py demo D1 --level 2`:
     - Executes end-to-end recovery using fixed clock and colored terminal output.
     - Displays elapsed time offsets (`[t+0.4s]`), event icons, and plain-text summaries.
     - Demonstrates both successful apply and a blocked stale apply.
 
-#### Task 6.5: Documentation Deliverables
-- Create `DECISIONS.md`: Architectural decisions, tradeoffs, state machine diagram, Pydantic schemas.
-- Create `EVALUATION.md`: Machine-readable scenario results matrix, Level 1 vs Level 2 performance comparison, trace samples.
-- Create `AI_USAGE.md`: Tools used, 2 representative prompts, 1 independently verified/corrected trace.
-- Prepare demo video walkthrough script (under 3 minutes).
+#### Task 6.5: Documentation Deliverables [COMPLETED]
+- [x] Create `DECISIONS.md`: Architectural decisions, tradeoffs, state machine diagram, Pydantic schemas.
+- [x] Create `EVALUATION.md`: Machine-readable scenario results matrix, Level 1 vs Level 2 performance comparison, trace samples.
+- [x] Create `AI_USAGE.md`: Tools used, 2 representative prompts, 1 independently verified/corrected trace.
+- [x] Prepare demo video walkthrough script (under 3 minutes).
