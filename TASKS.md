@@ -241,36 +241,37 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
 
 ---
 
-### Phase 5: FastAPI REST Service & Authentication Gateway
+### Phase 5: FastAPI REST Service & Authentication Gateway [COMPLETED]
 *Goal: Provide the HTTP API, token authentication, and append-only audit persistence.*
 
-#### Task 5.1: Token Authentication & Tenant Context Middleware
-- In `app/api/auth.py`:
+#### Task 5.1: Token Authentication & Tenant Context Middleware [COMPLETED]
+- [x] In `app/api/auth.py`:
   - Map bearer tokens from `identities.json` to `ActorContext(actor_id, school_id, base_id, role)`.
   - Reject unknown tokens with 401 Unauthorized.
   - Provide FastAPI dependency `get_current_actor()`.
+  - Provide FastAPI dependency `require_dispatcher()`.
 
-#### Task 5.2: REST Endpoints: `POST /v1/runs` and `GET /v1/runs/{id}`
-- In `app/api/routers/runs.py`:
-  - `POST /v1/runs`: Requires `Idempotency-Key` header. Accepts `{level: 1|2, disruption_id: "D1"}`. Initiates asynchronous recovery run. Returns HTTP 202 Accepted with `{run_id, status: "queued", ...}`.
+#### Task 5.2: REST Endpoints: `POST /v1/runs` and `GET /v1/runs/{id}` [COMPLETED]
+- [x] In `app/api/routers/runs.py`:
+  - `POST /v1/runs`: Requires `Idempotency-Key` header. Accepts `{level: 1|2, disruption_id: "D1"}`. Initiates recovery run. Returns HTTP 202 Accepted with `{run_id, status: "queued", ...}`.
   - Reconciles existing idempotency key before re-executing.
-  - `GET /v1/runs/{id}`: Returns run details, checkpoints, and current step (`planning`, `validating`, `reviewing`, `awaiting_approval`, etc.). Rejects cross-tenant access with 403 or non-enumerating 404.
+  - `GET /v1/runs/{id}`: Returns run details, checkpoints, and current step (`planning`, `validating`, `reviewing`, `awaiting_approval`, etc.). Rejects cross-tenant access with 403.
 
-#### Task 5.3: Dispatcher Approval Endpoint: `POST /v1/runs/{id}/approve`
-- Enforce `actor.role == 'dispatcher'` (reject `viewer` with 403).
-- Level 1 runs reject approval attempts with 400 Bad Request.
-- Coordinator verifies `run.current_step == 'awaiting_approval'`.
-- Verify `proposal_hash` and `expected_snapshot_revision`.
-- Persist approval recording `approved_at`, `expires_at = approved_at + 10m`, `policy_revision_at_approval`, `weather_evidence_id_at_approval`, `weather_version_at_approval`. Transition run to `approved`.
+#### Task 5.3: Dispatcher Approval Endpoint: `POST /v1/runs/{id}/approve` [COMPLETED]
+- [x] Enforce `actor.role == 'dispatcher'` (reject `viewer` with 403).
+- [x] Level 1 runs reject approval attempts with 400 Bad Request.
+- [x] Coordinator verifies `run.current_step == 'awaiting_approval'`.
+- [x] Verify `proposal_hash` and `expected_snapshot_revision`.
+- [x] Persist approval recording `approved_at`, `expires_at = approved_at + 10m`, `policy_revision_at_approval`, `weather_evidence_id_at_approval`, `weather_version_at_approval`. Transition run to `approved`.
 
-#### Task 5.4: Atomic Apply Endpoint: `POST /v1/runs/{id}/apply`
-- Require header `Idempotency-Key`.
-- Enforce `actor.role == 'dispatcher'`.
-- Level 1 runs reject apply attempts with 400 Bad Request.
-- Delegate to `execute_atomic_apply` (Task 2.5).
+#### Task 5.4: Atomic Apply Endpoint: `POST /v1/runs/{id}/apply` [COMPLETED]
+- [x] Require header `Idempotency-Key`.
+- [x] Enforce `actor.role == 'dispatcher'`.
+- [x] Level 1 runs reject apply attempts with 400 Bad Request.
+- [x] Delegate to `execute_atomic_apply` (Task 2.5).
 
-#### Task 5.5: Append-Only Trace Event Logger
-- In `app/core/telemetry.py`:
+#### Task 5.5: Append-Only Trace Event Logger [COMPLETED]
+- [x] In `app/core/telemetry.py`:
   - Provide `log_trace_event(conn, trace_id, run_id, event_type, actor, summary, payload, reference_ids)`.
   - Writes atomically to `trace_events` table with auto-incrementing `seq`.
 

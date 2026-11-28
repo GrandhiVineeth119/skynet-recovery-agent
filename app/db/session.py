@@ -6,6 +6,7 @@ import os
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Generator
+from urllib.parse import unquote
 import sqlite3
 
 from sqlalchemy import create_engine, event
@@ -21,15 +22,16 @@ DEFAULT_DB_URL = f"sqlite:///{DEFAULT_DB_PATH}"
 def resolve_db_path(db_url: Optional[str | Path] = None) -> Path:
     """Resolve sqlite file path from DATABASE_URL, custom file path, or default."""
     if db_url:
-        s = str(db_url)
+        s = unquote(str(db_url))
         if s.startswith("sqlite:///"):
             return Path(s.replace("sqlite:///", "")).resolve()
         return Path(s).resolve()
     env_url = os.getenv("DATABASE_URL")
     if env_url:
-        if env_url.startswith("sqlite:///"):
-            return Path(env_url.replace("sqlite:///", "")).resolve()
-        return Path(env_url).resolve()
+        s = unquote(str(env_url))
+        if s.startswith("sqlite:///"):
+            return Path(s.replace("sqlite:///", "")).resolve()
+        return Path(s).resolve()
     return DEFAULT_DB_PATH.resolve()
 
 
