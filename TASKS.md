@@ -6,12 +6,12 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
 
 ## Task Summary Checklist
 
-- [ ] **Phase 1: Project Setup, Schemas & Deterministic Rule Engine**
+- [x] **Phase 1: Project Setup, Schemas & Deterministic Rule Engine**
   - [x] Task 1.1: Project Structure, Environment & Dependencies
   - [x] Task 1.2: Core Domain Pydantic Models & Contracts
   - [x] Task 1.3: Injectable Clock Protocol (`Clock`, `SystemClock`, `FixedClock`)
   - [x] Task 1.4: Pure Deterministic Rule Engine & Objective Comparator
-  - [ ] Task 1.5: Unit Tests for Deterministic Rules & Tiebreaker Logic
+  - [x] Task 1.5: Unit Tests for Deterministic Rules & Tiebreaker Logic
 
 - [ ] **Phase 2: Database Persistence, Seed CLI & Concurrency Control**
   - [ ] Task 2.1: SQLite Database Engine with WAL Mode & `BEGIN IMMEDIATE`
