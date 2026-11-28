@@ -18,12 +18,18 @@ DEFAULT_DB_PATH = Path(__file__).parent.parent.parent / "skynet.db"
 DEFAULT_DB_URL = f"sqlite:///{DEFAULT_DB_PATH}"
 
 
-def resolve_db_path(db_url: Optional[str] = None) -> Path:
-    """Resolve sqlite file path from DATABASE_URL or default."""
-    url = db_url or os.getenv("DATABASE_URL", DEFAULT_DB_URL)
-    if url.startswith("sqlite:///"):
-        path_str = url.replace("sqlite:///", "")
-        return Path(path_str).resolve()
+def resolve_db_path(db_url: Optional[str | Path] = None) -> Path:
+    """Resolve sqlite file path from DATABASE_URL, custom file path, or default."""
+    if db_url:
+        s = str(db_url)
+        if s.startswith("sqlite:///"):
+            return Path(s.replace("sqlite:///", "")).resolve()
+        return Path(s).resolve()
+    env_url = os.getenv("DATABASE_URL")
+    if env_url:
+        if env_url.startswith("sqlite:///"):
+            return Path(env_url.replace("sqlite:///", "")).resolve()
+        return Path(env_url).resolve()
     return DEFAULT_DB_PATH.resolve()
 
 
@@ -84,7 +90,10 @@ def raw_immediate_connection(db_path: Optional[str | Path] = None) -> Generator[
     try:
         yield conn
     except Exception:
-        conn.execute("ROLLBACK;")
+        try:
+            conn.execute("ROLLBACK;")
+        except Exception:
+            pass
         raise
     finally:
         conn.close()

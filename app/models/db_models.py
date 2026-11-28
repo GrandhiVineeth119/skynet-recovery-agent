@@ -185,6 +185,7 @@ class ApprovalORM(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 
     run: Mapped[RunORM] = relationship("RunORM", back_populates="approvals")
+    proposal: Mapped[ProposalORM] = relationship("ProposalORM")
 
 
 class IdempotencyRecordORM(Base):

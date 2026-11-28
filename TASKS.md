@@ -152,8 +152,8 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - `get_disruption(disruption_id, school_id, base_id)`
   - Re-checks scope on every access; raises `ScopeError` on mismatch.
 
-#### Task 2.5: Atomic Apply Transaction Engine
-- Implement `execute_atomic_apply(conn, run_id, idempotency_key, proposal_hash, expected_revision, actor, clock)`:
+#### Task 2.5: Atomic Apply Transaction Engine [COMPLETED]
+- [x] Implement `execute_atomic_apply(conn, run_id, idempotency_key, proposal_hash, expected_revision, actor, clock)`:
   - Step 0: `BEGIN IMMEDIATE`.
   - Step 1: Idempotency lookup. Reconcile exact payload hash $\rightarrow$ return cached result; mismatch $\rightarrow$ 409 conflict.
   - Step 2: Optimistic revision CAS: `UPDATE snapshots SET revision = revision + 1 WHERE revision = expected_revision`. Rowcount 0 $\rightarrow$ 409 stale rollback.
