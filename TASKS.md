@@ -199,11 +199,11 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
 
 ---
 
-### Phase 4: Agent Orchestration (Level 1 & Level 2 Workflows)
+### Phase 4: Agent Orchestration (Level 1 & Level 2 Workflows) [COMPLETED]
 *Goal: Implement the single-agent investigator and the multi-agent coordinated planning-review workflow.*
 
-#### Task 4.1: Shared Budget & Deadline Ledger
-- In `app/orchestration/budget.py`:
+#### Task 4.1: Shared Budget & Deadline Ledger [COMPLETED]
+- [x] In `app/orchestration/budget.py`:
   - Implement `RunBudget` tracking:
     - `model_calls_used` (max 8)
     - `tool_calls_used` (max 20)
@@ -212,32 +212,32 @@ This document translates the requirements from [PRD.md](file:///C:/Users/prane/D
   - Eager accounting: increment `model_calls_used` *before* issuing outbound model calls.
   - Raise `BudgetExceededError` or `DeadlineExceededError` when thresholds are reached.
 
-#### Task 4.2: Level 1 Single-Agent Autonomous Recovery Loop
-- In `app/orchestration/level1.py`:
+#### Task 4.2: Level 1 Single-Agent Autonomous Recovery Loop [COMPLETED]
+- [x] In `app/orchestration/level1.py`:
   - Implement single-agent investigator.
   - System prompt: Investigate disruption via `read_snapshot` and `read_weather`, formulate proposals, call `validate_plan`, iterate on violations.
   - Output top 2 ranked feasible proposals (or report `blocked` with reasons).
   - Strictly read-only: no write tools or approval pathways.
 
-#### Task 4.3: Level 2 Multi-Agent Coordinator State Machine
-- In `app/orchestration/coordinator.py`:
+#### Task 4.3: Level 2 Multi-Agent Coordinator State Machine [COMPLETED]
+- [x] In `app/orchestration/coordinator.py`:
   - Deterministic state machine managing: `queued` $\rightarrow$ `planning` $\rightarrow$ `validating` $\rightarrow$ `reviewing` $\rightarrow$ `revising` $\rightarrow$ `awaiting_approval` $\rightarrow$ `applied`.
   - Lazy recovery on restart: read `current_step` from DB; resume safe step or fail explicitly.
 
-#### Task 4.4: Recovery Planner Role & System Prompts
-- In `app/orchestration/planner.py`:
+#### Task 4.4: Recovery Planner Role & System Prompts [COMPLETED]
+- [x] In `app/orchestration/planner.py`:
   - Planner prompt: focuses on minimizing delays and substitutions; repairs plans based on validation violations and reviewer feedback.
 
-#### Task 4.5: Operations Reviewer Role with Non-Empty Concrete ID Enforcements
-- In `app/orchestration/reviewer.py`:
+#### Task 4.5: Operations Reviewer Role with Non-Empty Concrete ID Enforcements [COMPLETED]
+- [x] In `app/orchestration/reviewer.py`:
   - Reviewer prompt: audits proposal for hidden risks, boundary limits, and trade-offs.
   - Tool boundary: **zero tool access**. Audits proposal and validator report directly.
-  - Schema boundary: any `revise` or `reject` verdict must contain non-empty `reference_ids`.
+  - Schema boundary: any `revise` or `reject` verdict must contain non-empty `entity_ids`.
 
-#### Task 4.6: Revision Loop & Terminal State Handlers
-- Route reviewer issues back to Planner if `rounds < 2`.
-- Transition to `rejected` or `blocked` if rounds exhausted.
-- Transition to `awaiting_approval` upon Reviewer acceptance.
+#### Task 4.6: Revision Loop & Terminal State Handlers [COMPLETED]
+- [x] Route reviewer issues back to Planner if `rounds < 2`.
+- [x] Transition to `rejected` or `blocked` if rounds exhausted.
+- [x] Transition to `awaiting_approval` upon Reviewer acceptance.
 
 ---
 

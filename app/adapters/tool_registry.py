@@ -25,7 +25,9 @@ from app.db.session import SessionLocal, get_sqlite_engine, resolve_db_path
 from app.engine.validator import validate_plan
 from app.models.db_models import RunORM
 from app.models.domain import FlightChange, Identity
-from app.orchestration.budget import RunBudget
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from app.orchestration.budget import RunBudget
 
 TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
