@@ -82,7 +82,7 @@ def test_review_issue_requires_concrete_entity_ids():
             entity_ids=[],  # Empty list should be rejected!
             requested_change="Please fix this",
         )
-    assert "ReviewIssue must cite at least one concrete entity ID" in str(exc.value)
+    assert "ReviewIssue must cite at least one concrete non-empty entity ID" in str(exc.value)
 
     # With concrete ID, passes
     issue = ReviewIssue(

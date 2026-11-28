@@ -29,12 +29,14 @@ def compare_objectives(obj_a: ObjectiveTuple, obj_b: ObjectiveTuple) -> int:
 
 def rank_proposals(proposals: list[Proposal]) -> list[Proposal]:
     """
-    Sort a list of proposals by their objective tuples.
+    Sort a list of proposals by validity first, then their objective tuples.
+    Valid proposals (is_valid=True) strictly precede invalid ones.
     Proposals without an objective are sorted to the end.
     """
-    def sort_key(p: Proposal) -> tuple[int, float, int]:
+    def sort_key(p: Proposal) -> tuple[int, int, float, int]:
+        is_valid_rank = 0 if p.is_valid else 1
         if p.objective is None:
-            return (999999, float("inf"), 999999)
-        return p.objective.as_tuple()
+            return (is_valid_rank, 999999, float("inf"), 999999)
+        return (is_valid_rank, *p.objective.as_tuple())
 
     return sorted(proposals, key=sort_key)

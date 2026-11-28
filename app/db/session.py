@@ -18,6 +18,15 @@ DEFAULT_DB_PATH = Path(__file__).parent.parent.parent / "skynet.db"
 DEFAULT_DB_URL = f"sqlite:///{DEFAULT_DB_PATH}"
 
 
+def resolve_db_path(db_url: Optional[str] = None) -> Path:
+    """Resolve sqlite file path from DATABASE_URL or default."""
+    url = db_url or os.getenv("DATABASE_URL", DEFAULT_DB_URL)
+    if url.startswith("sqlite:///"):
+        path_str = url.replace("sqlite:///", "")
+        return Path(path_str).resolve()
+    return DEFAULT_DB_PATH.resolve()
+
+
 def get_sqlite_engine(db_url: str = DEFAULT_DB_URL) -> Engine:
     """
     Create a SQLAlchemy engine configured for SQLite WAL mode and concurrency safety.
@@ -54,13 +63,15 @@ def get_db() -> Generator[Session, None, None]:
 
 
 @contextmanager
-def raw_immediate_connection(db_path: str | Path = DEFAULT_DB_PATH) -> Generator[sqlite3.Connection, None, None]:
+def raw_immediate_connection(db_path: Optional[str | Path] = None) -> Generator[sqlite3.Connection, None, None]:
     """
     Context manager providing a raw SQLite connection with autocommit disabled
-    and explicit BEGIN IMMEDIATE transaction management for atomic apply operations.
+    and auto-executing BEGIN IMMEDIATE transaction management for atomic apply operations.
+    Rolls back automatically on exception.
     """
+    actual_path = Path(db_path) if db_path else resolve_db_path()
     conn = sqlite3.connect(
-        str(db_path),
+        str(actual_path),
         timeout=30.0,
         check_same_thread=False,
         isolation_level=None,  # Explicit transaction control
@@ -69,7 +80,11 @@ def raw_immediate_connection(db_path: str | Path = DEFAULT_DB_PATH) -> Generator
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA busy_timeout=30000;")
     conn.execute("PRAGMA foreign_keys=ON;")
+    conn.execute("BEGIN IMMEDIATE;")
     try:
         yield conn
+    except Exception:
+        conn.execute("ROLLBACK;")
+        raise
     finally:
         conn.close()

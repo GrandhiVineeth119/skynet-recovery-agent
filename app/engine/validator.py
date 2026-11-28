@@ -356,7 +356,7 @@ def validate_plan(
             orig = flight_map.get(fid)
             ff = final_flights.get(fid)
             if orig and ff:
-                delay_min = (ff.start - orig.start).total_seconds() / 60
+                delay_min = max(0.0, (ff.start - orig.start).total_seconds() / 60)
                 weighted_delay_minutes += orig.priority * delay_min
 
     substitution_count = 0

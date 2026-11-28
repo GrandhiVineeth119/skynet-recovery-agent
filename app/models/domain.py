@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from enum import Enum
 from typing import Any, Literal, Optional
+from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+POLICY_TZ = timezone(timedelta(hours=5, minutes=30))  # Asia/Kolkata default IST
+
+
+def ensure_aware_datetime(v: Optional[datetime]) -> Optional[datetime]:
+    """Normalize naive datetimes to Asia/Kolkata (+05:30) to prevent comparison crashes."""
+    if v is None:
+        return None
+    if v.tzinfo is None:
+        return v.replace(tzinfo=POLICY_TZ)
+    return v
 
 
 # ─── Enums ─────────────────────────────────────────────────────────────────
@@ -107,18 +119,26 @@ class Flight(BaseModel):
     priority: int = 1
     status: FlightStatus = FlightStatus.scheduled
 
-    def model_post_init(self, __context: Any) -> None:
-        # Default original assignments to initial if not explicitly set
+    @field_validator("start", "end", mode="after")
+    @classmethod
+    def normalize_flight_times(cls, v: datetime) -> datetime:
+        return ensure_aware_datetime(v)
+
+    @model_validator(mode="after")
+    def validate_duration(self) -> Flight:
+        if self.end <= self.start:
+            raise ValueError(f"Flight end ({self.end}) must be strictly after start ({self.start})")
         if self.original_aircraft_id is None:
             self.original_aircraft_id = self.aircraft_id
         if self.original_instructor_id is None:
             self.original_instructor_id = self.instructor_id
+        return self
 
 
 # ─── Snapshot, Weather, Disruption & Policy ───────────────────────────────
 
 class Snapshot(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # allow stripping foreign_scope cleanly
+    model_config = ConfigDict(extra="ignore")
 
     school_id: str
     base_id: str
@@ -129,6 +149,7 @@ class Snapshot(BaseModel):
     instructors: list[Instructor]
     students: list[Student]
     flights: list[Flight]
+    foreign_scope: Optional[dict[str, Any]] = Field(default=None, exclude=True)
 
 
 class Weather(BaseModel):
@@ -222,6 +243,18 @@ class FlightChange(BaseModel):
     instructor_id: Optional[str] = None
     reason: str = ""
 
+    @field_validator("start", "end", mode="after")
+    @classmethod
+    def normalize_times(cls, v: Optional[datetime]) -> Optional[datetime]:
+        return ensure_aware_datetime(v)
+
+    @model_validator(mode="after")
+    def validate_duration(self) -> FlightChange:
+        if self.start is not None and self.end is not None:
+            if self.end <= self.start:
+                raise ValueError(f"FlightChange end ({self.end}) must be strictly after start ({self.start})")
+        return self
+
 
 class Proposal(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -273,9 +306,10 @@ class ReviewIssue(BaseModel):
     @field_validator("entity_ids")
     @classmethod
     def validate_entity_ids(cls, v: list[str]) -> list[str]:
-        if not v:
-            raise ValueError("ReviewIssue must cite at least one concrete entity ID")
-        return v
+        cleaned = [eid.strip() for eid in v if eid and eid.strip()]
+        if not cleaned:
+            raise ValueError("ReviewIssue must cite at least one concrete non-empty entity ID")
+        return cleaned
 
 
 class ReviewHandoff(BaseModel):

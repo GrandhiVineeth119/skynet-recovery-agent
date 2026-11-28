@@ -25,14 +25,14 @@ def test_sqlite_wal_pragmas_enabled(tmp_path: Path):
 def test_raw_immediate_connection_transaction(tmp_path: Path):
     db_file = tmp_path / "test_immediate.db"
 
-    # Setup a table
+    # Setup a table with committed data
     with raw_immediate_connection(db_file) as conn:
         conn.execute("CREATE TABLE counter (id INTEGER PRIMARY KEY, val INTEGER);")
         conn.execute("INSERT INTO counter (id, val) VALUES (1, 100);")
+        conn.execute("COMMIT;")
 
-    # Test explicit BEGIN IMMEDIATE commit
+    # Test explicit commit of update
     with raw_immediate_connection(db_file) as conn:
-        conn.execute("BEGIN IMMEDIATE;")
         conn.execute("UPDATE counter SET val = val + 1 WHERE id = 1;")
         conn.execute("COMMIT;")
 
@@ -40,10 +40,10 @@ def test_raw_immediate_connection_transaction(tmp_path: Path):
     with raw_immediate_connection(db_file) as conn:
         cur = conn.execute("SELECT val FROM counter WHERE id = 1;")
         assert cur.fetchone()[0] == 101
+        conn.execute("COMMIT;")
 
     # Test explicit ROLLBACK
     with raw_immediate_connection(db_file) as conn:
-        conn.execute("BEGIN IMMEDIATE;")
         conn.execute("UPDATE counter SET val = 999 WHERE id = 1;")
         conn.execute("ROLLBACK;")
 
@@ -51,3 +51,4 @@ def test_raw_immediate_connection_transaction(tmp_path: Path):
     with raw_immediate_connection(db_file) as conn:
         cur = conn.execute("SELECT val FROM counter WHERE id = 1;")
         assert cur.fetchone()[0] == 101
+        conn.execute("COMMIT;")
