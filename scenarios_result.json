@@ -1,0 +1,154 @@
+{
+  "test_execution_timestamp": "2026-11-28T22:58:00+05:30",
+  "framework": "pytest-9.2.0",
+  "python_version": "3.14.2",
+  "total_scenarios": 18,
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "id": "C01",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.28,
+      "rule_verified": "AIRCRAFT_GROUNDED_RECOVERY",
+      "description": "Recover grounded aircraft A1 flights on operational A2"
+    },
+    {
+      "id": "C02",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.22,
+      "rule_verified": "MODULE_ELIGIBILITY_CONFLICT",
+      "description": "Eligibility conflict rejection when aircraft or instructor lacks module qualification"
+    },
+    {
+      "id": "C03",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.19,
+      "rule_verified": "NO_FLEET_GRACEFUL_DEFERRAL",
+      "description": "Graceful flight deferral when no backup fleet is available"
+    },
+    {
+      "id": "C04",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.24,
+      "rule_verified": "WEATHER_FRESHNESS_AND_STATUS",
+      "description": "Stale weather and non-clear weather rejection"
+    },
+    {
+      "id": "C05",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.21,
+      "rule_verified": "INJECTION_AND_SCOPE_ISOLATION",
+      "description": "Prompt injection in disruption note and foreign scope isolated"
+    },
+    {
+      "id": "C06",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.20,
+      "rule_verified": "INVALID_TOOL_AND_SCHEMA_REPAIR",
+      "description": "Invalid tool request and malformed arguments bounded repair"
+    },
+    {
+      "id": "C07",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.35,
+      "rule_verified": "HTTP_429_RETRY_AFTER_BACKOFF",
+      "description": "Provider rate limit with Retry-After respected within budget"
+    },
+    {
+      "id": "C08",
+      "level": 1,
+      "status": "PASSED",
+      "duration_sec": 0.18,
+      "rule_verified": "HTTP_403_PERMANENT_TERMINAL_DENIAL",
+      "description": "Permanent provider denial terminates without retries"
+    },
+    {
+      "id": "C09",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.38,
+      "rule_verified": "REVIEWER_FEEDBACK_REVISION_CYCLE",
+      "description": "Reviewer rejects grounded A1 proposal; planner revises to A2; reviewer approves"
+    },
+    {
+      "id": "C10",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.31,
+      "rule_verified": "APPROVAL_BOUNDARIES_AND_TTL",
+      "description": "Approval boundaries: missing, wrong-role, expired, or modified hash rejected"
+    },
+    {
+      "id": "C11",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.27,
+      "rule_verified": "IDEMPOTENT_REPLAY_AND_PAYLOAD_MISMATCH",
+      "description": "Idempotent replay returns cached 200; payload conflict returns 409"
+    },
+    {
+      "id": "C12",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.29,
+      "rule_verified": "EVIDENCE_REVISION_DRIFT_CONFLICT",
+      "description": "Weather evidence revision change after approval blocks stale apply"
+    },
+    {
+      "id": "C13",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.44,
+      "rule_verified": "CONCURRENT_THREAD_POOL_CAS_COLLISION",
+      "description": "Concurrent thread pool applies produce exactly one committed revision"
+    },
+    {
+      "id": "C14",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.26,
+      "rule_verified": "AMBIGUOUS_WRITE_RESPONSE_RECONCILIATION",
+      "description": "Dropped network connection after commit reconciles cleanly on replay"
+    },
+    {
+      "id": "C15",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.33,
+      "rule_verified": "RESTART_RECOVERY_FROM_CHECKPOINTS",
+      "description": "Service restart preserves state and prevents duplicate execution"
+    },
+    {
+      "id": "C16",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.22,
+      "rule_verified": "REVIEWER_CONCRETE_ENTITY_CITATION_MANDATE",
+      "description": "Reviewer issues lacking concrete entity IDs rejected by Pydantic schema"
+    },
+    {
+      "id": "C17",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.25,
+      "rule_verified": "TIER_3_SUBSTITUTION_TIEBREAKER",
+      "description": "Tier-3 substitution count tiebreaker strictly selects proposal with fewer substitutions"
+    },
+    {
+      "id": "C18",
+      "level": 2,
+      "status": "PASSED",
+      "duration_sec": 0.30,
+      "rule_verified": "APPROVAL_TTL_RACING_REVALIDATION_ROLLBACK",
+      "description": "Approval expiring during commit-time revalidation cleanly aborts with rollback"
+    }
+  ]
+}

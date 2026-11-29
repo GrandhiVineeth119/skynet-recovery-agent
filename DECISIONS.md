@@ -1,6 +1,6 @@
 # Architecture & Technical Design Decisions
 
-This document details the critical architectural decisions, safety invariants, and concurrency models implemented in the **Skynet Flight Disruption Recovery Service**.
+This document details the critical architectural decisions, safety invariants, concurrency models, prompts, and trade-offs implemented in the **Skynet Flight Disruption Recovery Service**.
 
 ---
 
@@ -55,14 +55,64 @@ This document details the critical architectural decisions, safety invariants, a
 - **Safety Guarantee:** Purely non-mutating. The agent can formulate plans and run dry-run validation, but has zero capability to alter database state or approve plans.
 
 ### 3.2 Level 2: Supervised Multi-Agent Coordinator State Machine
-- **State Flow:**
-  $$\text{QUEUED} \longrightarrow \text{PLANNING} \longrightarrow \text{VALIDATING} \longrightarrow \text{REVIEWING} \overset{\text{revise}}{\underset{\text{accept}}{\rightleftharpoons}} \text{AWAITING\_APPROVAL} \longrightarrow \text{APPLIED}$$
 - **Separation of Concerns:**
   1. **Recovery Planner (LLM):** Generates candidate flight assignments and schedule shifts.
   2. **Deterministic Hard Rules Gate (Zero-LLM):** Python rule engine evaluating 100% deterministic operational constraints.
   3. **Operations Reviewer (LLM):** Specialized persona evaluating operational realism and turnaround viability. Has zero tools. Must cite concrete entity IDs (`ReviewIssue.entity_ids`) to prevent vacuous rejections.
   4. **Human Dispatcher Approval:** Mandatory human-in-the-loop gate before any write operation.
   5. **Atomic Apply Engine:** Executes the transactional CAS commit.
+
+```mermaid
+stateDiagram-v2
+    [*] --> QUEUED
+    QUEUED --> PLANNING: Run Started
+    PLANNING --> VALIDATING: Proposal Formulated
+    VALIDATING --> REVIEWING: Hard Rules Passed (valid=True)
+    VALIDATING --> REVISING: Hard Rules Failed (violations)
+    REVIEWING --> AWAITING_APPROVAL: Reviewer Accepted (issues=[])
+    REVIEWING --> REVISING: Reviewer Requested Changes (issues)
+    REVISING --> PLANNING: Feedback Injected (round <= 2)
+    REVISING --> BLOCKED: Budget Exceeded (> 2 rounds)
+    AWAITING_APPROVAL --> APPROVED: Dispatcher Approved
+    APPROVED --> APPLIED: execute_atomic_apply (CAS Revision + 1)
+    APPLIED --> [*]
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Dispatcher as Human Dispatcher
+    participant API as FastAPI Gateway
+    participant Apply as Atomic Apply Engine
+    participant DB as SQLite WAL (BEGIN IMMEDIATE)
+
+    Dispatcher->>API: POST /v1/runs/{id}/apply (Idempotency-Key)
+    API->>Apply: execute_atomic_apply(...)
+    Apply->>DB: conn.execute("BEGIN IMMEDIATE;")
+    Apply->>DB: Check idempotency_records (key, payload_hash)
+    alt Idempotency Hit (Same Payload)
+        Apply-->>API: Replay stored ApplyResponse
+        API-->>Dispatcher: HTTP 200 OK (replayed)
+    else Idempotency Payload Conflict
+        Apply->>DB: conn.execute("ROLLBACK;")
+        Apply-->>API: Raise ConflictError("IDEMPOTENCY_KEY_PAYLOAD_MISMATCH")
+        API-->>Dispatcher: HTTP 409 Conflict
+    end
+    Apply->>DB: Verify Approval (exists, hash matches, TTL not expired)
+    Apply->>DB: UPDATE snapshots SET revision = revision + 1 WHERE revision = expected
+    alt CAS Failed (rowcount == 0)
+        Apply->>DB: conn.execute("ROLLBACK;")
+        Apply-->>API: Raise ConflictError("SNAPSHOT_REVISION_STALE")
+        API-->>Dispatcher: HTTP 409 Conflict
+    end
+    Apply->>DB: Revalidate Weather (evidence_id, version, age <= 15m)
+    Apply->>DB: UPDATE flights (F1, F2 updated; F3, F4 untouched)
+    Apply->>DB: INSERT trace_events (audit log)
+    Apply->>DB: INSERT idempotency_records (store response)
+    Apply->>DB: conn.execute("COMMIT;")
+    Apply-->>API: ApplyResponse(status="applied", new_revision=2)
+    API-->>Dispatcher: HTTP 200 OK (applied)
+```
 
 ---
 
@@ -97,3 +147,26 @@ All datetime fields across domain models auto-normalize naive inputs to `Asia/Ko
 
 ### 5.3 Canonical JSON Hashing
 `compute_canonical_hash` recursively sorts dictionary keys and formats datetimes, ensuring consistent 64-character SHA-256 hashes across operating systems and client implementations.
+
+---
+
+## 6. Model Selection Rationale
+
+| Role | Selected Model | Justification |
+| :--- | :--- | :--- |
+| **Recovery Planner Agent** | Gemini 2.5 Flash (`gemini-2.5-flash`) | Extremely low latency (< 800ms) with strong structured JSON adherence for generating combinatorial schedules. |
+| **Operations Reviewer Agent** | Gemini 2.5 Pro (`gemini-2.5-pro`) | Superior critical reasoning and constraint auditing. Accurately spots operational bottlenecks and adheres strictly to the anti-hallucination citation contract. |
+| **Test Harness & CI** | `ScriptedModelAdapter` | Zero-network, 100% deterministic, offline test simulation for repeatable CI/CD test runs. |
+
+---
+
+## 7. Tradeoffs: Implemented Behavior vs. Production Enhancements
+
+| Architectural Area | Implemented Candidate Solution | Enterprise Aviation Production Roadmap |
+| :--- | :--- | :--- |
+| **Database Storage** | SQLite in WAL mode with `BEGIN IMMEDIATE` | Distributed PostgreSQL with read replicas, partitioned flight tables, and row-level security (RLS). |
+| **Locking & Concurrency** | In-process SQLite write-lock serialization | Distributed Redis / etcd locks with lease renewals for multi-instance cluster deployments. |
+| **Dispatcher Signatures** | Bearer token authentication with role claims | Public Key Infrastructure (PKI) / Hardware Security Module (HSM) digital signatures on proposal hashes. |
+| **Telemetry & Ingest** | Static JSON snapshot files | Live ADS-B / ACARS telematics ingestion pipelines via Apache Kafka or AWS Kinesis. |
+| **Audit Trails** | Local SQLite `trace_events` table | Immutable write-once-read-many (WORM) audit streams exported to AWS S3 Object Lock or SIEM. |
+| **Planning Search** | Bounded agent heuristic exploration | Hybrid LLM + Constraint Programming (OR-Tools) solver proving global mathematical optimality. |
