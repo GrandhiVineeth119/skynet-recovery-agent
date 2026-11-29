@@ -95,6 +95,7 @@ def budget_exceeded_handler(request: Request, exc: BudgetExceededError) -> JSONR
 
 
 @app.get("/healthz", status_code=status.HTTP_200_OK)
+@app.get("/health", status_code=status.HTTP_200_OK)
 def health_check() -> dict[str, str]:
     """Liveness probe."""
     return {"status": "ok", "service": "skynet-recovery-agent"}
