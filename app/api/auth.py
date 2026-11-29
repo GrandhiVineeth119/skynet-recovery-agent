@@ -6,10 +6,13 @@ import json
 from pathlib import Path
 from typing import Optional
 from fastapi import Depends, Header, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.models.domain import Identity, Role
 
 DEFAULT_IDENTITIES_FILE = Path(__file__).parent.parent.parent / "candidate_kit" / "data" / "identities.json"
+
+security = HTTPBearer(auto_error=False)
 
 
 def load_identities(identities_path: Path = DEFAULT_IDENTITIES_FILE) -> dict[str, Identity]:
@@ -40,28 +43,35 @@ def reload_identities(identities_path: Path = DEFAULT_IDENTITIES_FILE) -> dict[s
     return _IDENTITIES_CACHE
 
 
-def get_current_actor(authorization: Optional[str] = Header(None)) -> Identity:
+def get_current_actor(
+    auth_creds: Optional[HTTPAuthorizationCredentials] = Depends(security),
+    authorization: Optional[str] = Header(None),
+) -> Identity:
     """
     FastAPI dependency extracting and authenticating actor identity from Bearer token.
-    Enforces strict token validation and tenant scope binding.
+    Enforces strict token validation, OpenAPI security scheme, and tenant scope binding.
     """
-    if not authorization:
+    token: Optional[str] = None
+    if auth_creds and auth_creds.credentials:
+        token = auth_creds.credentials.strip()
+    elif authorization:
+        if authorization.startswith("Bearer "):
+            token = authorization.replace("Bearer ", "").strip()
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid authorization format. Must be 'Bearer <token>'",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+    if not token:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing Authorization header",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    if not authorization.startswith("Bearer "):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authorization format. Must be 'Bearer <token>'",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    token = authorization.replace("Bearer ", "").strip()
     actor = _IDENTITIES_CACHE.get(token)
-
     if actor is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
