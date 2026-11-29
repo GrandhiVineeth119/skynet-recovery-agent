@@ -20,7 +20,7 @@ class RunBudget(BaseModel):
     Budget tracker for a single recovery run.
     Enforces NFR limits: max 8 model calls, max 20 tool calls, max 2 revision rounds, 90s deadline.
     """
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", protected_namespaces=())
 
     max_model_calls: int = MAX_MODEL_CALLS
     max_tool_calls: int = MAX_TOOL_CALLS

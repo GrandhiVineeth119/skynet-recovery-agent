@@ -220,7 +220,7 @@ class Identity(BaseModel):
 
 
 class Policy(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", protected_namespaces=())
 
     policy_id: str
     version: int = 1
